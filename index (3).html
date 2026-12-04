@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#187a3b"><title>Apni Sabzi</title>
+<style>
+:root{--g:#187a3b;--gd:#10552a;--p:#eff8ef;--ink:#1d2b21;--muted:#68766c;--line:#e3ebe4}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:#f7faf7}
+header{background:linear-gradient(115deg,#126331,#25934b);color:white;padding:16px max(16px,calc((100% - 1120px)/2))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{font-size:27px;background:#ffffff25;border-radius:13px;padding:7px}.brand h1{font-size:22px;margin:0}.brand p{font-size:12px;margin:0}
+button{cursor:pointer;font:inherit}.cartbtn{border:1px solid #ffffff70;background:#ffffff20;color:white;padding:10px 14px;border-radius:12px;font-weight:700}
+main{max-width:1120px;margin:auto;padding:18px 16px 50px}.hero{background:#eaf6e9;border:1px solid #d8ebd8;border-radius:20px;padding:22px;display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px}
+.hero h2{margin:0 0 5px;color:#155c2e;font-size:clamp(22px,4vw,32px)}.hero p{margin:0;color:#46644d}.hero .emoji{font-size:55px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.search{flex:1;min-width:180px;padding:11px;border:1px solid var(--line);border-radius:11px;font:inherit}
+.chip{border:1px solid var(--line);background:white;border-radius:99px;padding:9px 13px}.chip.active{background:var(--g);color:white}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.product{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 3px 12px #193d1908}
+.pic{height:100px;background:var(--p);border-radius:12px;display:grid;place-items:center;font-size:52px}.product h4{margin:9px 0 3px}.meta,.note{color:var(--muted);font-size:12px}.price{font-weight:800;color:var(--gd);margin:8px 0}
+.pickrow{display:flex;gap:8px;align-items:end;margin-top:8px}.pickrow label{flex:0 0 76px;font-size:11px;color:var(--muted)}
+input,textarea,select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white}
+.pickrow input{padding:8px 5px}.pickrow .add{flex:1}.add,.submit,.primary{width:100%;border:0;border-radius:10px;background:var(--g);color:white;padding:10px;font-weight:750}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:20px}.hidden{display:none!important}
+.cartrow,.adminrow,.orderrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+.qty,.actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.qty button,.smallbtn{border:1px solid var(--line);background:white;border-radius:8px;padding:6px 10px}
+.total{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:13px 0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:11px}label{font-size:13px;font-weight:650}textarea{min-height:70px}.wide,.submit{grid-column:1/-1}
+.success{background:#eaf7ec;border:1px solid #cce8d0;padding:13px;border-radius:11px;color:#155c2e;margin-top:12px}
+.status{font-size:11px;border-radius:99px;padding:4px 8px;background:#e8f5e9;color:#176332}.off{background:#fff0e8;color:#9b4818}
+.adminhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.adminform{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}.msg{padding:10px;border-radius:9px;background:#fff4d9;margin:10px 0}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:430px){.grid{gap:8px}.product{padding:9px}.pic{height:85px}.hero .emoji{font-size:40px}form,.adminform{grid-template-columns:1fr}.wide,.submit{grid-column:1}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">🥬</div><div><h1>Apni Sabzi</h1><p>ताज़ी सब्ज़ियाँ, सीधे आपके घर</p></div></div><button class="cartbtn" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">🛒 कार्ट <span id="cartCount">0</span></button></div></header>
+<main>
+<section class="hero"><div><h2>हर दिन ताज़ी सब्ज़ियाँ! 🌱</h2><p>अपनी पसंद चुनें और घर बैठे ऑर्डर करें।</p></div><div class="emoji">🥕🍅</div></section>
+<div id="notice" class="msg hidden"></div>
+<div class="toolbar"><input class="search" id="search" placeholder="सब्ज़ी खोजें..." oninput="renderProducts()"><button class="chip active" onclick="setCategory('सभी',this)">सभी</button><button class="chip" onclick="setCategory('हरी सब्ज़ियाँ',this)">हरी सब्ज़ियाँ</button><button class="chip" onclick="setCategory('रोज़मर्रा',this)">रोज़मर्रा</button></div>
+<h3>🥦 आज की ताज़ी सब्ज़ियाँ</h3><section class="grid" id="products"><p>सब्ज़ियाँ लोड हो रही हैं…</p></section>
+<section class="panel" id="cart"><h3>🛒 आपका कार्ट</h3><div id="cartItems"><p class="note">आपका कार्ट अभी खाली है।</p></div><div class="total"><span>कुल राशि</span><span id="total">₹0</span></div></section>
+<section class="panel"><h3>🚚 डिलीवरी विवरण</h3><form id="checkout">
+<label>पूरा नाम<input name="name" required maxlength="80" placeholder="आपका नाम"></label>
+<label>मोबाइल नंबर<input name="phone" required inputmode="numeric" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर"></label>
+<label class="wide">पूरा पता<textarea name="address" required maxlength="500" placeholder="मकान नंबर, गली, मोहल्ला, शहर"></textarea></label>
+<label>डिलीवरी का समय<select name="slot"><option>जितनी जल्दी हो सके</option><option>सुबह</option><option>दोपहर</option><option>शाम</option></select></label>
+<label>पेमेंट<select name="payment"><option>Cash on Delivery</option><option>UPI (दुकानदार से पुष्टि करें)</option></select></label>
+<button class="submit" type="submit">ऑर्डर सबमिट करें</button></form><div id="message"></div></section>
+
+<section class="panel"><h3>🔐 दुकानदार Admin Login</h3><p class="note">यह लॉगिन केवल दुकान के मालिक के लिए है। ग्राहक यहाँ लॉगिन न करें।</p>
+<form id="loginForm"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="submit">Admin Login</button></form><div id="loginMessage" class="note"></div>
+</section>
+
+<section class="panel hidden" id="admin"><div class="adminhead"><div><h3 style="margin:0">दुकानदार Admin Dashboard</h3><p class="note">सब्ज़ियों के भाव और ग्राहकों के ऑर्डर मैनेज करें।</p></div><button class="smallbtn" id="logoutBtn">लॉगआउट</button></div>
+<h4>नई सब्ज़ी जोड़ें</h4><form class="adminform" id="addProduct"><label>नाम<input name="name" required maxlength="60"></label><label>इमोजी<input name="emoji" value="🥬" maxlength="4"></label><label>कीमत ₹<input name="price" type="number" min="0" max="100000" step="0.5" required></label><label>इकाई<input name="unit" value="किलो" required maxlength="20"></label><label class="wide">कैटेगरी<select name="cat"><option>रोज़मर्रा</option><option>हरी सब्ज़ियाँ</option></select></label><button class="submit">+ सब्ज़ी जोड़ें</button></form>
+<h4>सब्ज़ियों के भाव और उपलब्धता</h4><div id="adminProducts"></div>
+<h4>🧾 ग्राहकों के ऑर्डर</h4><div id="adminOrders"></div>
+</section>
+</main><footer class="footer">© Apni Sabzi · ताज़गी हर घर तक</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// Firebase Console > Project settings > Your apps में मिली config:
+const firebaseConfig = {
+  apiKey: "AIzaSyCv7LP_EzB52ZrLuDfUpuTL419pBoRdtVw",
+  authDomain: "apnisabji14.firebaseapp.com",
+  projectId: "apnisabji14",
+  storageBucket: "apnisabji14.firebasestorage.app",
+  messagingSenderId: "56837013753",
+  appId: "1:56837013753:web:fb39a7b56bc060ae81e228"
+};
+
+// Firebase Authentication > Users में अपने Admin user का UID यहाँ डालें.
+// UID password नहीं है, लेकिन इसे सही और निजी admin account से ही जोड़ें.
+const ADMIN_UID = "PASTE_YOUR_ADMIN_UID_HERE";
+
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const baseProducts = [
+ ['फूलगोभी','🥦',35,'पीस','हरी सब्ज़ियाँ'],['पत्तागोभी','🥬',30,'पीस','हरी सब्ज़ियाँ'],
+ ['कांदा पुली','🧅',30,'किलो','रोज़मर्रा'],['टमाटर','🍅',30,'किलो','रोज़मर्रा'],
+ ['शकरकंद','🍠',35,'किलो','रोज़मर्रा'],['आलू','🥔',25,'किलो','रोज़मर्रा'],
+ ['मटर','🫛',50,'किलो','हरी सब्ज़ियाँ'],['घीया','🥒',30,'पीस','हरी सब्ज़ियाँ'],
+ ['पुदीना','🌿',15,'गड्डी','हरी सब्ज़ियाँ'],['बैंगन','🍆',35,'किलो','हरी सब्ज़ियाँ'],
+ ['मूली','🥕',25,'किलो','हरी सब्ज़ियाँ'],['पालक','🥬',20,'गड्डी','हरी सब्ज़ियाँ'],
+ ['मेथी','🌿',20,'गड्डी','हरी सब्ज़ियाँ'],['हरी मिर्च','🌶️',40,'किलो','हरी सब्ज़ियाँ'],
+ ['कांदा','🧅',28,'किलो','रोज़मर्रा'],['गाजर','🥕',35,'किलो','रोज़मर्रा'],
+ ['हल्दी','🫚',60,'किलो','रोज़मर्रा'],['अदरक','🫚',80,'किलो','रोज़मर्रा'],
+ ['खीरा-ककड़ी','🥒',30,'किलो','हरी सब्ज़ियाँ']
+].map((x,i)=>({id:'base_'+i,name:x[0],emoji:x[1],price:x[2],unit:x[3],cat:x[4],available:true}));
+
+let products=[], cart={}, category='सभी', isAdmin=false, productUnsub=null, orderUnsub=null;
+const $=s=>document.querySelector(s);
+function notice(msg){$('#notice').textContent=msg;$('#notice').classList.remove('hidden')}
+function money(n){return '₹'+Number(n||0).toFixed(0)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function unitStep(p){return ['पीस','गड्डी'].includes(p.unit)?1:.25}
+function getProduct(id){return products.find(p=>p.id===id)}
+function subtotal(){return Object.entries(cart).reduce((sum,[id,q])=>sum+(getProduct(id)?.price||0)*q,0)}
+function renderProducts(){
+ const q=$('#search').value.trim().toLowerCase();
+ const list=products.filter(p=>p.available!==false&&(category==='सभी'||p.cat===category)&&p.name.toLowerCase().includes(q));
+ $('#products').innerHTML=list.map(p=>`<article class="product"><div class="pic">${safe(p.emoji||'🥬')}</div><h4>${safe(p.name)}</h4><div class="meta">ताज़ी · ${safe(p.unit)}</div><div class="price">${money(p.price)} / ${safe(p.unit)}</div><div class="pickrow"><label>मात्रा<input id="qty-${safe(p.id)}" type="number" min="${unitStep(p)}" step="${unitStep(p)}" value="1"></label><button class="add" data-add="${safe(p.id)}">कार्ट में जोड़ें</button></div></article>`).join('')||'<p class="note">अभी कोई सब्ज़ी उपलब्ध नहीं है।</p>';
+ $('#products').querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const p=getProduct(b.dataset.add),q=Number($('#qty-'+CSS.escape(p.id)).value);if(!p||!Number.isFinite(q)||q<unitStep(p)){alert('कृपया सही मात्रा चुनें।');return}cart[p.id]=(cart[p.id]||0)+q;renderCart()}));
+}
+function renderCart(){
+ const entries=Object.entries(cart).filter(([id,q])=>getProduct(id)&&getProduct(id).available!==false&&q>0);
+ $('#cartCount').textContent=entries.reduce((s,[id,q])=>s+q,0);
+ $('#cartItems').innerHTML=entries.length?entries.map(([id,q])=>{const p=getProduct(id);return `<div class="cartrow"><div><b>${safe(p.emoji)} ${safe(p.name)}</b><div class="meta">${money(p.price)} × ${q} ${safe(p.unit)}</div></div><div class="qty"><button data-minus="${safe(id)}">−</button>${q}<button data-plus="${safe(id)}">+</button></div></div>`}).join(''):'<p class="note">आपका कार्ट अभी खाली है।</p>';
+ $('#total').textContent=money(subtotal());
+ $('#cartItems').querySelectorAll('[data-minus]').forEach(b=>b.onclick=()=>{const id=b.dataset.minus,p=getProduct(id);cart[id]-=unitStep(p);if(cart[id]<=0)delete cart[id];renderCart()});
+ $('#cartItems').querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const id=b.dataset.plus,p=getProduct(id);cart[id]=(cart[id]||0)+unitStep(p);renderCart()});
+}
+window.setCategory=(c,el)=>{category=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderProducts()};
+function showLoginMessage(t){$('#loginMessage').textContent=t}
+$('#checkout').addEventListener('submit',async e=>{
+ e.preventDefault();const items=Object.entries(cart).map(([id,qty])=>{const p=getProduct(id);return p?{productId:id,name:p.name,qty,unit:p.unit,price:Number(p.price)}:null}).filter(Boolean);
+ if(!items.length){$('#message').textContent='पहले कार्ट में सब्ज़ियाँ जोड़ें।';return}
+ const d=Object.fromEntries(new FormData(e.target));const total=items.reduce((s,x)=>s+x.qty*x.price,0);
+ try{
+  const ref=await addDoc(collection(db,'orders'),{customer:String(d.name).trim(),phone:String(d.phone).trim(),address:String(d.address).trim(),slot:d.slot,payment:d.payment,items,total,status:'ऑर्डर मिला',createdAt:serverTimestamp()});
+  $('#message').innerHTML=`<div class="success"><b>आपका ऑर्डर दर्ज हो गया! 🎉</b><br>ऑर्डर नंबर: <b>${safe(ref.id)}</b><br>दुकानदार इस ऑर्डर को Admin Panel में देख सकेगा।</div>`;
+  cart={};renderCart();e.target.reset();
+ }catch(err){console.error(err);$('#message').textContent='ऑर्डर सेव नहीं हुआ। Firebase Rules और इंटरनेट कनेक्शन जाँचें।'}
+});
+$('#loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+ try{await signInWithEmailAndPassword(auth,d.email,d.password);showLoginMessage('Login जाँचा जा रहा है…')}
+ catch(err){showLoginMessage('Login नहीं हुआ: '+(err.code||err.message))}
+});
+$('#logoutBtn').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async user=>{
+ if(productUnsub){productUnsub();productUnsub=null}
+ if(orderUnsub){orderUnsub();orderUnsub=null}
+ isAdmin=!!user&&ADMIN_UID!=='PASTE_YOUR_ADMIN_UID_HERE'&&user.uid===ADMIN_UID;
+ $('#admin').classList.toggle('hidden',!isAdmin);
+ if(user&&!isAdmin){showLoginMessage('यह अकाउंट Admin UID से मेल नहीं खाता।');await signOut(auth);return}
+ if(isAdmin){showLoginMessage('Admin के रूप में लॉगिन हैं।');await seedProductsIfNeeded();watchOrders()}
+ watchProducts();
+});
+async function seedProductsIfNeeded(){
+ const snap=await getDocs(collection(db,'products'));
+ if(snap.empty){for(const p of baseProducts){const {id,...data}=p;await setDoc(doc(db,'products',id),data)}}
+}
+function watchProducts(){
+ productUnsub=onSnapshot(collection(db,'products'),snap=>{
+  products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();renderCart();if(isAdmin)renderAdminProducts();
+ },err=>{console.error(err);notice('सब्ज़ियाँ लोड नहीं हुईं। Firestore Rules जाँचें।')});
+}
+function renderAdminProducts(){
+ $('#adminProducts').innerHTML=products.map(p=>`<div class="adminrow"><div><b>${safe(p.emoji)} ${safe(p.name)}</b><div class="meta">${money(p.price)} / ${safe(p.unit)}</div><span class="status ${p.available===false?'off':''}">${p.available===false?'उपलब्ध नहीं':'उपलब्ध'}</span></div><div class="actions"><button class="smallbtn" data-price="${safe(p.id)}">भाव बदलें</button><button class="smallbtn" data-avail="${safe(p.id)}">${p.available===false?'उपलब्ध करें':'बंद करें'}</button><button class="smallbtn" data-del="${safe(p.id)}">हटाएँ</button></div></div>`).join('');
+ $('#adminProducts').querySelectorAll('[data-price]').forEach(b=>b.onclick=async()=>{const p=getProduct(b.dataset.price),v=prompt('नई कीमत ₹:',p.price);if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<0||n>100000){alert('सही कीमत डालें');return}await updateDoc(doc(db,'products',p.id),{price:n})});
+ $('#adminProducts').querySelectorAll('[data-avail]').forEach(b=>b.onclick=async()=>{const p=getProduct(b.dataset.avail);await updateDoc(doc(db,'products',p.id),{available:p.available===false})});
+ $('#adminProducts').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('इस सब्ज़ी को हटाएँ?'))await deleteDoc(doc(db,'products',b.dataset.del))});
+}
+$('#addProduct').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin)return;const d=Object.fromEntries(new FormData(e.target)),name=String(d.name).trim();
+ if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('यह सब्ज़ी पहले से मौजूद है।');return}
+ await addDoc(collection(db,'products'),{name,emoji:d.emoji||'🥬',price:Number(d.price),unit:String(d.unit).trim(),cat:d.cat,available:true});e.target.reset();
+});
+function watchOrders(){
+ const q=query(collection(db,'orders'),orderBy('createdAt','desc'));
+ orderUnsub=onSnapshot(q,snap=>{const orders=snap.docs.map(d=>({id:d.id,...d.data()}));renderOrders(orders)},err=>{console.error(err);$('#adminOrders').textContent='ऑर्डर लोड नहीं हुए। Rules जाँचें।'});
+}
+function renderOrders(orders){
+ $('#adminOrders').innerHTML=orders.map(o=>`<div class="orderrow"><div><b>${safe(o.id)} · ${safe(o.customer)}</b><div class="meta">${(o.items||[]).map(x=>safe(x.name)+' × '+safe(x.qty)+' '+safe(x.unit)).join(', ')} · ${money(o.total)}</div><div class="meta">${safe(o.phone)} · ${safe(o.address)}</div><div class="meta">समय: ${safe(o.slot)} · पेमेंट: ${safe(o.payment)}</div></div><div><select data-status="${safe(o.id)}">${['ऑर्डर मिला','तैयार हो रहा है','डिलीवरी के लिए निकल गया','डिलीवर हो गया','रद्द'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div></div>`).join('')||'<p class="note">अभी कोई ऑर्डर नहीं है।</p>';
+ $('#adminOrders').querySelectorAll('[data-status]').forEach(s=>s.onchange=()=>updateDoc(doc(db,'orders',s.dataset.status),{status:s.value}));
+}
+</script>
+</body></html>
